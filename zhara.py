@@ -40,7 +40,7 @@ logger = logging.getLogger(__name__)
 # Application state container is imported from app_state module
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan( app: FastAPI):
     """Application lifespan management with proper startup/shutdown"""
     # Startup
     logger.info("Starting Zhara AI Assistant...")
@@ -151,6 +151,19 @@ app.include_router(api_router)
 # Static file serving with proper caching
 from config import STATIC_DIR as _STATIC_DIR
 app.mount("/static", StaticFiles(directory=str(_STATIC_DIR)), name="static")
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon():
+    """Serve favicon for browsers requesting /favicon.ico"""
+    icon_path = _STATIC_DIR / "favicon.ico"
+    if icon_path.exists():
+        return FileResponse(str(icon_path), media_type="image/x-icon")
+    # Fallback to SVG if ICO missing
+    svg_path = _STATIC_DIR / "favicon.svg"
+    if svg_path.exists():
+        return FileResponse(str(svg_path), media_type="image/svg+xml")
+    # As a last resort, 404 (lets you notice missing assets during dev)
+    return FileResponse(str(icon_path), media_type="image/x-icon")
 
 @app.get("/")
 async def root():

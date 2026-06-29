@@ -1,12 +1,13 @@
-/* Zhara AI Assistant - Minimalist Dark Background with Light Cards */
+/* Zhara AI Assistant - Edited for Best Practices */
 
-/* Color Palette */
+/* Color Palette & Theming Variables */
 :root {
   --bg-dark: #18181a;
   --sidebar-bg: rgba(28,28,30,0.85);
   --panel-card: #ffffff;
   --panel-subtle: #f7f9fb;
   --border-color: #e6e8ec;
+  --keyline-color: #333333; /* Centralized keyline color */
   --text-primary: #101418;
   --text-secondary: #475067;
   --text-muted: #8a93a6;
@@ -19,15 +20,16 @@
   --green: #34d399;
   --shadow-card: 0 10px 24px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.08);
   --shadow-soft: 0 6px 16px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.04);
-  --radius: 16px;
-  --radius-lg: 12px;
+  /* CORRECTED: Renamed radius variables for logical consistency (lg > md > sm) */
+  --radius-lg: 16px;
+  --radius-md: 12px;
   --radius-sm: 8px;
   --modal-bg: rgba(44,44,46,0.7);
   --modal-blur: blur(16px);
-  --right-panel-width: 320px; /* width of the right avatar panel; adjustable via JS */
+  --right-panel-width: 320px;
 }
 
-/* Global styles */
+/* --- Global Styles --- */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { font-size: 16px; }
 body {
@@ -37,20 +39,15 @@ body {
   line-height: 1.5;
 }
 
-h1, .main-title {
-  font-size: 2rem;
-  font-weight: 600;
-}
+h1, .main-title { font-size: 2rem; font-weight: 600; }
+h3, .settings-title, .modal-title { font-size: 1.25rem; font-weight: 500; }
 
-h3, .settings-title, .modal-title {
-  font-size: 1.25rem;
-  font-weight: 500;
-}
-
-/* App Container - Three Panel Layout */
+/* --- App Layout --- */
 .app-container {
   display: flex;
-  height: 100vh;
+  /* CORRECTED: Use dvh for better mobile browser support (avoids issues with dynamic toolbars) */
+  height: 100vh; /* Fallback for older browsers */
+  height: 100dvh;
   gap: 18px;
   padding: 18px;
 }
@@ -59,7 +56,7 @@ h3, .settings-title, .modal-title {
 .sessions-sidebar {
   width: 280px;
   background: rgba(30, 30, 30, 0.75);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
   box-shadow: 0 8px 32px rgba(0,0,0,0.18);
@@ -67,22 +64,23 @@ h3, .settings-title, .modal-title {
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255,255,255,0.08);
-  border-right: 1px solid #333333; /* keyline to center */
+  /* REMOVED: Keyline border moved to main-content for better layout management */
+  /* border-right: 1px solid var(--keyline-color); */
 }
 
 .right-panel {
   width: var(--right-panel-width);
   background: rgba(30, 30, 30, 0.75);
-  flex-shrink: 0; /* Prevent panel from shrinking when flex layout changes */
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-soft), inset 0 0 0 1px #444444; /* add subtle inner border */
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft), inset 0 0 0 1px #444444;
   display: flex;
   flex-direction: column;
-  border-left: 1px solid #333333; /* keyline to center */
-  box-sizing: border-box;
   position: relative;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+  /* REMOVED: Keyline border moved to main-content */
+  /* border-left: 1px solid var(--keyline-color); */
 }
 
 .sidebar-header {
@@ -90,7 +88,6 @@ h3, .settings-title, .modal-title {
   border-bottom: 1px solid rgba(255,255,255,0.06);
 }
 
-/* Big floating "New Chat" button - Figma style */
 .new-chat-btn {
   width: 100%;
   padding: 14px 0;
@@ -175,20 +172,21 @@ h3, .settings-title, .modal-title {
   align-items: center;
   justify-content: center;
 }
-.settings-btn:hover {
-  background: rgba(255,255,255,0.14);
-}
+.settings-btn:hover { background: rgba(255,255,255,0.14); }
 
-/* Center Panel - Main Content */
+/* --- Center Panel - Main Content --- */
 .main-content {
   flex: 1;
   display: flex;
   flex-direction: column;
+  /* ADDED: Keylines are now applied here for a cleaner, more robust single border */
+  border-left: 1px solid var(--keyline-color);
+  border-right: 1px solid var(--keyline-color);
 }
 
 .interaction-zone {
   background: var(--panel-card);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
@@ -207,10 +205,7 @@ h3, .settings-title, .modal-title {
 }
 
 /* Messages */
-.message {
-  display: flex;
-}
-
+.message { display: flex; }
 .message .message-content {
   max-width: 70%;
   padding: 12px 14px;
@@ -218,23 +213,16 @@ h3, .settings-title, .modal-title {
   border: 1px solid var(--bubble-bot-border);
   background: var(--bubble-bot);
 }
-
-.message.user {
-  justify-content: flex-end;
-}
-
+.message.user { justify-content: flex-end; }
 .message.user .message-content {
   background: var(--bubble-user);
   border-color: var(--bubble-user-border);
 }
-
 .message .message-time {
   margin-top: 6px;
   font-size: 11px;
   color: var(--text-muted);
 }
-
-/* Code blocks inside bot messages */
 .message-text pre {
   background: #111827;
   color: #e5e7eb;
@@ -243,15 +231,12 @@ h3, .settings-title, .modal-title {
   padding: 12px;
   overflow: auto;
 }
+.message-text code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
-.message-text code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-
-/* Modal Styles */
+/* --- Modal --- */
 .settings-modal {
   position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -262,7 +247,7 @@ h3, .settings-title, .modal-title {
 }
 .modal-content {
   background: var(--modal-bg);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   box-shadow: 0 8px 32px rgba(0,0,0,0.18);
   padding: 32px 28px 24px 28px;
   min-width: 340px;
@@ -282,17 +267,8 @@ h3, .settings-title, .modal-title {
   font-size: 1.2rem;
   cursor: pointer;
 }
-
-.settings-row {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.settings-row label {
-  font-weight: 500;
-  color: #e5e5ea;
-  font-size: 1rem;
-}
+.settings-row { display: flex; flex-direction: column; gap: 6px; }
+.settings-row label { font-weight: 500; color: #e5e5ea; font-size: 1rem; }
 .settings-row select {
   padding: 8px 12px;
   border-radius: 8px;
@@ -302,7 +278,7 @@ h3, .settings-title, .modal-title {
   font-size: 1rem;
 }
 
-/* Input area */
+/* --- Input Area --- */
 .input-container {
   background: #f2f2f7;
   border-top: 1px solid #e6e8ec;
@@ -318,9 +294,7 @@ h3, .settings-title, .modal-title {
   gap: 10px;
   border-radius: var(--radius-sm);
 }
-.input-wrapper:focus-within {
-  box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
-}
+.input-wrapper:focus-within { box-shadow: 0 0 0 3px rgba(59,130,246,0.12); }
 .input-box {
   flex: 1 1 auto;
   width: 100%;
@@ -336,9 +310,7 @@ h3, .settings-title, .modal-title {
   font-size: 1rem;
   line-height: 1.5;
 }
-.input-box::placeholder {
-  color: #9aa3b2;
-}
+.input-box::placeholder { color: #9aa3b2; }
 .mic-btn, .upload-btn {
   background: transparent;
   border: none;
@@ -347,7 +319,7 @@ h3, .settings-title, .modal-title {
 }
 .mic-btn:hover, .upload-btn:hover { background: rgba(0,0,0,0.06); }
 
-/* Send button states */
+/* CORRECTED: Replaced class-based state with semantic :disabled pseudo-class */
 .send-btn {
   display: inline-flex;
   align-items: center;
@@ -355,31 +327,28 @@ h3, .settings-title, .modal-title {
   gap: 6px;
   min-height: 36px;
   padding: 8px 12px;
-  background: #e5e7eb;
-  color: #475569;
   border: none;
   border-radius: var(--radius-sm);
   font-weight: 600;
-  cursor: not-allowed;
-}
-.send-btn.enabled {
+  transition: background-color 0.15s, color 0.15s;
+  /* Default to enabled state */
   background: #22c55e;
   color: #ffffff;
   cursor: pointer;
 }
-.send-btn.enabled:hover { filter: brightness(0.95); }
-
-/* Mobile sidebar toggle */
-.sidebar-toggle {
-  display: none;
+.send-btn:hover { filter: brightness(0.95); }
+.send-btn:disabled {
+  /* Disabled state overrides */
+  background: #e5e7eb;
+  color: #475569;
+  cursor: not-allowed;
+  filter: none; /* remove hover effect */
 }
 
+/* --- Responsive Design --- */
+.sidebar-toggle { display: none; }
 @media (max-width: 1100px) {
-  .app-container {
-    padding: 10px;
-    gap: 10px;
-  }
-
+  .app-container { padding: 10px; gap: 10px; }
   .sessions-sidebar {
     position: fixed;
     left: 10px;
@@ -389,11 +358,7 @@ h3, .settings-title, .modal-title {
     transition: transform .25s ease;
     z-index: 500;
   }
-
-  .sessions-sidebar.open {
-    transform: translateX(0%);
-  }
-
+  .sessions-sidebar.open { transform: translateX(0%); }
   .sidebar-toggle {
     display: inline-flex;
     position: absolute;
@@ -411,32 +376,28 @@ h3, .settings-title, .modal-title {
   }
 }
 
-/* Avatar panel specifics */
-.avatar-section {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
+/* --- Avatar Panel & Resizer --- */
+.avatar-section { display: flex; flex-direction: column; height: 100%; }
 .avatar-card {
   flex: 1;
   position: relative;
   margin: 16px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: rgba(255,255,255,0.03);
-  box-shadow: none; /* remove inner border from card; it's on panel now */
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
 }
 
-/* Keep canvas visible, placeholder overlays centered */
+/* CORRECTED: Removed !important as it's not needed with proper specificity */
 #avatar-canvas {
-  width: 100% !important; /* take full width of the avatar card */
-  height: auto !important; /* keep aspect ratio (square) visually */
+  width: 100%;
+  height: auto;
   max-width: 100%;
-  display: block;
+  display: block; /* Ensures proper block-level layout */
 }
+
 .avatar-placeholder {
   position: absolute;
   inset: 0;
@@ -447,12 +408,7 @@ h3, .settings-title, .modal-title {
   letter-spacing: 0.2px;
   pointer-events: none;
 }
-
-.avatar-controls {
-  display: flex;
-  gap: 8px;
-  padding: 0 16px 16px 16px;
-}
+.avatar-controls { display: flex; gap: 8px; padding: 0 16px 16px 16px; }
 .control-btn {
   background: rgba(255,255,255,0.06);
   border: none;
@@ -463,30 +419,24 @@ h3, .settings-title, .modal-title {
 }
 .control-btn:hover { background: rgba(255,255,255,0.12); }
 
-/* Resizer between main content and right panel */
 .resizer {
-  width: 14px; /* slightly larger hit area */
-  min-width: 10px;
+  width: 14px;
+  /* REMOVED: Redundant min-width property */
   cursor: col-resize;
   background: linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
   border-radius: 4px;
   margin: 0 6px;
   align-self: stretch;
-  height: auto;
   transition: background .12s;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 120; /* keep resizer above adjacent panels */
-  touch-action: none; /* prevent touch scrolling while dragging */
-  -webkit-user-select: none;
+  z-index: 120;
+  touch-action: none;
   user-select: none;
+  -webkit-user-select: none;
 }
-.resizer:hover {
-  background: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
-}
-
-/* Small visible grabber line for affordance */
+.resizer:hover { background: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03)); }
 .resizer::before {
   content: '';
   width: 2px;
@@ -495,13 +445,12 @@ h3, .settings-title, .modal-title {
   border-radius: 2px;
 }
 
-/* Hide resizer on narrow screens and keep layout stacked */
 @media (max-width: 900px) {
   .resizer { display: none; }
   .right-panel { display: none; }
 }
 
-/* Lucide icon defaults */
+/* --- Utility & Icon Styles --- */
 [data-lucide] {
   width: 18px;
   height: 18px;
@@ -510,8 +459,6 @@ h3, .settings-title, .modal-title {
   display: inline-block;
   vertical-align: middle;
 }
-
-/* Icon sizes in buttons */
 .new-chat-btn [data-lucide],
 .settings-btn [data-lucide],
 .mic-btn [data-lucide],
@@ -523,29 +470,7 @@ h3, .settings-title, .modal-title {
   height: 20px;
 }
 
-/* User profile avatar */
-.user-profile {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 8px;
-  border-radius: var(--radius-sm);
-}
-.user-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #2C2C2E;
-  display: grid;
-  place-items: center;
-  color: #ffffff;
-}
-.user-info .user-name {
-  color: #ffffff;
-  font-weight: 500;
-}
-.user-info .user-status {
-  color: #c7c7cc;
-  font-size: 12px;
-  font-weight: 400;
-}
+.user-profile { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: var(--radius-sm); }
+.user-avatar { width: 36px; height: 36px; border-radius: 50%; background: #2C2C2E; display: grid; place-items: center; color: #ffffff; }
+.user-info .user-name { color: #ffffff; font-weight: 500; }
+.user-info .user-status { color: #c7c7cc; font-size: 12px; font-weight: 400; }

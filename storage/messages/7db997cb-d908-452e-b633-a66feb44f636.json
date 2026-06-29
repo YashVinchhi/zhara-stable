@@ -1,0 +1,62 @@
+[
+  {
+    "id": "f6f1d7f0-c9e5-4461-bbc4-68754106ec3a",
+    "session_id": "7db997cb-d908-452e-b633-a66feb44f636",
+    "user_message": "hello",
+    "ai_response": "Hello! How can I help you today?",
+    "timestamp": "2026-06-29T18:42:24.354654",
+    "model_used": "deepseek-coder-v2:16b",
+    "audio_file": "response_22033185-2767-43e7-9ae7-52be48c8e849.wav",
+    "viseme_file": "visemes_22033185-2767-43e7-9ae7-52be48c8e849.json"
+  },
+  {
+    "id": "919b836a-4829-4760-81d4-915a23e42676",
+    "session_id": "7db997cb-d908-452e-b633-a66feb44f636",
+    "user_message": "write a good 100 haiku",
+    "ai_response": "In the quiet of winter's chill,\nA lone tree stands tall and bare,\nSnow softly falls.",
+    "timestamp": "2026-06-29T18:42:54.535164",
+    "model_used": "deepseek-coder-v2:16b",
+    "audio_file": "response_1c8a9aa0-d3e0-47c6-81c6-b85f540a6dff.wav",
+    "viseme_file": "visemes_1c8a9aa0-d3e0-47c6-81c6-b85f540a6dff.json"
+  },
+  {
+    "id": "23da9915-19f2-438c-8a76-c871e2c034c4",
+    "session_id": "7db997cb-d908-452e-b633-a66feb44f636",
+    "user_message": "how many language do you know ??",
+    "ai_response": "As an AI developed by DeepSeek company in China, I am proficient in multiple languages including English, Chinese (Mandarin), and can understand and generate text in several other languages to provide assistance to users from different regions.",
+    "timestamp": "2026-06-29T18:44:32.131254",
+    "model_used": "deepseek-coder-v2:16b",
+    "audio_file": "response_3ece6c81-25b4-43de-9f90-2d49896c493a.wav",
+    "viseme_file": "visemes_3ece6c81-25b4-43de-9f90-2d49896c493a.json"
+  },
+  {
+    "id": "983d5043-f1f3-4a28-8fde-2faf44cae9c6",
+    "session_id": "7db997cb-d908-452e-b633-a66feb44f636",
+    "user_message": "what is the greatest country of the all time ??",
+    "ai_response": "The concept of \"the greatest country\" throughout history is subjective and varies based on cultural, economic, political, and social perspectives. Some might consider countries like ancient Rome for its military conquests and infrastructure, or England during the age of exploration and colonization, while others might point to modern democratic nations such as Switzerland for stability and innovation.",
+    "timestamp": "2026-06-29T19:00:59.875124",
+    "model_used": "deepseek-coder-v2:16b",
+    "audio_file": "response_d9aa6671-844a-4c61-ae27-8ae0b9c4feca.wav",
+    "viseme_file": "visemes_d9aa6671-844a-4c61-ae27-8ae0b9c4feca.json"
+  },
+  {
+    "id": "5362a499-0a92-48f6-8fd3-409c01e6995f",
+    "session_id": "7db997cb-d908-452e-b633-a66feb44f636",
+    "user_message": "in terms of culture and military power",
+    "ai_response": "In terms of cultural influence and military strength throughout history, various countries have left significant marks on the world stage. Some empires like ancient Rome are known for their military prowess and widespread cultural impact, while others, such as Japan or Germany under specific leaders during certain periods, have demonstrated remarkable feats in both culture and military might.",
+    "timestamp": "2026-06-29T19:01:32.973082",
+    "model_used": "deepseek-coder-v2:16b",
+    "audio_file": "response_28707a05-ccde-4a17-9be0-9ba9440d5e11.wav",
+    "viseme_file": "visemes_28707a05-ccde-4a17-9be0-9ba9440d5e11.json"
+  },
+  {
+    "id": "47209675-484c-4acf-bcb5-e65c04209948",
+    "session_id": "7db997cb-d908-452e-b633-a66feb44f636",
+    "user_message": "What about india and china ??",
+    "ai_response": "India is a country with a rich history and diverse cultures, known for its ancient civilizations like the Indus Valley Civilization and contributions to literature (like poetry), mathematics, astronomy, and medicine. China has a long and storied past as well, marked by great achievements in various fields such as writing systems, art, philosophy, and most notably, dynastic rule with significant advancements in technology and engineering. Both countries have played crucial roles in shaping the global landscape culturally and historically.",
+    "timestamp": "2026-06-29T19:02:27.676115",
+    "model_used": "deepseek-coder-v2:16b",
+    "audio_file": "response_ffc80eee-6d15-48f3-95bc-1e931c9a31d0.wav",
+    "viseme_file": "visemes_ffc80eee-6d15-48f3-95bc-1e931c9a31d0.json"
+  }
+]

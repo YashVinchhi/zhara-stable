@@ -1,11 +1,11 @@
 {
-  "d33d508e-0a84-4dae-b74f-3e8fca2c1069": {
-    "session_id": "d33d508e-0a84-4dae-b74f-3e8fca2c1069",
-    "title": "New chat",
-    "created_at": "2025-08-30T14:50:39.259819",
-    "last_updated": "2025-08-30T14:50:45.563692",
-    "message_count": 1,
-    "model_used": "qwen2:0.5b",
+  "7db997cb-d908-452e-b633-a66feb44f636": {
+    "session_id": "7db997cb-d908-452e-b633-a66feb44f636",
+    "title": "hello",
+    "created_at": "2026-06-28T13:48:12.931053",
+    "last_updated": "2026-06-29T19:02:27.713916",
+    "message_count": 6,
+    "model_used": "deepseek-coder-v2:16b",
     "tags": []
   }
 }

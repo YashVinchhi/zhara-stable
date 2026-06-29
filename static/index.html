@@ -1,139 +1,146 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data:; media-src 'self'">
-    <title>Zhāra - AI Assistant</title>
-    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-    <link rel="alternate icon" type="image/x-icon" href="/static/favicon.ico">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="/static/css/styles.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-    <script src="/static/js/init.js" defer></script>
-    <script src="/static/js/chat.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.447.0/lucide.min.js" defer></script>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Zhara AI Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background-color: #4A5568; border-radius: 20px; }
+        ::-webkit-scrollbar-track { background-color: #2D3748; }
+
+        /* Keep input bar fixed-height and constrain textarea */
+        .input-container { flex-shrink: 0; }
+        .input-container .input-box { min-height: 42px; max-height: 160px; overflow-y: auto; width: 100%; }
+
+        /* Prevent message text overflow */
+        .message-text { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+        .message-text pre { max-width: 100%; overflow: auto; white-space: pre; }
+        .message-text code { white-space: pre; word-break: normal; }
+
+        /* Subtle grid overlay for chat background */
+        :root {
+          --chat-bg: #111827; /* Tailwind gray-900 */
+          --chat-grid-size: 24px;
+          --chat-grid-color: rgba(255, 255, 255, 0.04); /* slightly lighter than bg */
+        }
+        .chat-container {
+          background-color: var(--chat-bg);
+          background-image:
+            linear-gradient(to right, var(--chat-grid-color) 1px, transparent 1px),
+            linear-gradient(to bottom, var(--chat-grid-color) 1px, transparent 1px);
+          background-size: var(--chat-grid-size) var(--chat-grid-size);
+          background-position: 0 0;
+        }
+    </style>
 </head>
-<body>
-    <div class="app-container">
-        <!-- Left Sidebar -->
-        <div class="sessions-sidebar">
-            <div class="sidebar-header">
-                <button class="new-chat-btn" aria-label="Start new chat">
-                    <i data-lucide="plus" aria-hidden="true"></i>
-                    New Chat
-                </button>
-            </div>
-            <div class="sessions-list"><!-- Sessions will be dynamically loaded here --></div>
-            <div class="sidebar-footer">
-                <div class="user-profile">
-                    <div class="user-avatar">
-    <i data-lucide="user" aria-hidden="true"></i>
-</div>
-                    <div class="user-info">
-                        <div class="user-name">User</div>
-                        <div class="user-status">Online</div>
-                    </div>
-                </div>
-                <button class="settings-btn" title="Settings" aria-label="Open settings">
-                    <i data-lucide="settings" aria-hidden="true"></i>
-                </button>
-            </div>
-        </div>
+<body class="bg-gray-900 text-white flex h-screen overflow-hidden">
 
-        <!-- Main Content -->
-        <div class="main-content">
-            <!-- Sidebar Toggle for Mobile -->
-            <button class="sidebar-toggle" title="Toggle sidebar" aria-label="Toggle sidebar">
-                <i data-lucide="menu" aria-hidden="true"></i>
+<aside class="sessions-sidebar flex flex-col w-64 bg-gray-800 p-4 space-y-4">
+    <button class="new-chat-btn w-full bg-gray-700 hover:bg-gray-600 text-white font-semibold py-2 px-4 rounded-lg flex items-center justify-center">
+        <span class="material-icons mr-2">add</span>
+        New Chat
+    </button>
+    <div class="flex-grow overflow-y-auto pr-2">
+        <div class="sessions-list space-y-2"></div>
+    </div>
+    <div class="border-t border-gray-700 pt-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center">
+                <span class="material-icons mr-3">account_circle</span>
+                <div>
+                    <p class="font-semibold">User</p>
+                    <p class="text-xs text-green-400">Online</p>
+                </div>
+            </div>
+            <button class="settings-btn text-gray-400 hover:text-white" title="Settings">
+                <span class="material-icons">settings</span>
             </button>
-
-            <!-- Chat Container -->
-            <div class="interaction-zone">
-                <div class="chat-container"><!-- Chat messages will be dynamically added here --></div>
-
-                <!-- Input Container -->
-                <div class="input-container initial">
-                    <div class="input-wrapper">
-                        <button class="upload-btn" title="Upload File" aria-label="Upload file">
-                            <i data-lucide="paperclip" aria-hidden="true"></i>
-                        </button>
-                        <textarea class="input-box" placeholder="Ask anything..." rows="1" aria-label="Message input"></textarea>
-                        <button class="mic-btn" title="Voice Input" aria-label="Voice input">
-                            <i data-lucide="mic" aria-hidden="true"></i>
-                        </button>
-                        <button class="send-btn" title="Send Message" aria-label="Send message" disabled>
-                            <i data-lucide="send" aria-hidden="true"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Right Panel: Avatar Only -->
-        <div id="right-resizer" class="resizer" title="Resize avatar panel" aria-label="Resize avatar panel" role="separator" aria-orientation="vertical" tabindex="0"></div>
-        <div class="right-panel" aria-label="3D avatar panel">
-            <div class="avatar-section">
-                <div class="avatar-card">
-                    <div class="avatar-placeholder">3D Avatar Canvas</div>
-                    <div class="avatar-quick-icons" aria-hidden="true">
-                        <i data-lucide="mic-off"></i>
-                        <i data-lucide="video"></i>
-                        <i data-lucide="settings"></i>
-                    </div>
-                    <canvas id="avatar-canvas" width="300" height="300" aria-label="Avatar canvas"></canvas>
-                </div>
-                <div class="avatar-controls">
-                    <button id="mute-btn" class="control-btn" title="Toggle Mute" aria-label="Toggle mute">
-                        <i data-lucide="volume-2" aria-hidden="true"></i>
-                    </button>
-                    <button id="fullscreen-btn" class="control-btn" title="Fullscreen" aria-label="Fullscreen">
-                        <i data-lucide="maximize-2" aria-hidden="true"></i>
-                    </button>
-                    <button id="avatar-toggle-btn" class="control-btn" title="Toggle Avatar" aria-label="Toggle avatar">
-                        <i data-lucide="user" aria-hidden="true"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Settings Modal (hidden by default) -->
-        <div class="settings-modal" id="settings-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
-            <div class="modal-content">
-                <h3 class="modal-title" id="settings-modal-title">AI Settings</h3>
-                <div class="settings-row">
-                    <label for="model-select">LLM Model:</label>
-                    <select id="model-select">
-                        <option value="">Loading models...</option>
-                    </select>
-                </div>
-                <div class="settings-row">
-                    <label for="voice-select">Voice (Coqui):</label>
-                    <select id="voice-select">
-                        <option value="default">Default</option>
-                    </select>
-                </div>
-                <div class="settings-row">
-                    <label for="avatar-select">Avatar Style:</label>
-                    <select id="avatar-select">
-                        <option value="default">Default</option>
-                        <option value="professional">Professional</option>
-                        <option value="casual">Casual</option>
-                    </select>
-                </div>
-                <button class="close-modal-btn" id="close-modal-btn" title="Close" aria-label="Close settings">
-                    <i data-lucide="x" aria-hidden="true"></i>
-                </button>
-            </div>
         </div>
     </div>
+</aside>
 
-    <!-- Hidden File Input -->
-    <input type="file" id="file-input" style="display: none;" accept=".txt,.pdf,.doc,.docx,.json">
+<main class="flex-1 flex flex-col bg-gray-900 p-4 min-h-0 min-w-0">
+    <div class="chat-container flex-1 overflow-y-auto space-y-6 pr-4 min-h-0"></div>
+    <div class="input-container mt-4 bg-gray-800 rounded-lg p-2 flex items-center gap-2">
+        <button class="upload-btn p-2 text-gray-400 hover:text-white shrink-0" title="Attach">
+            <span class="material-icons">attach_file</span>
+        </button>
+        <textarea class="input-box flex-1 min-w-0 bg-transparent text-white placeholder-gray-400 focus:outline-none resize-none mx-2"
+                  placeholder="Explain a concept in simple terms..." rows="1" aria-label="Message input"></textarea>
+        <button class="mic-btn p-2 text-gray-400 hover:text-white shrink-0" title="Voice input">
+            <span class="material-icons">mic</span>
+        </button>
+        <button class="send-btn p-2 text-gray-400 hover:text-white disabled:opacity-50 shrink-0" disabled title="Send">
+            <span class="material-icons">send</span>
+        </button>
+    </div>
+</main>
 
-    <!-- Audio Element for TTS -->
-    <audio id="tts-audio" preload="none"></audio>
+<aside class="right-panel w-80 bg-gray-800 flex flex-col p-4">
+    <div class="flex-1 bg-gray-900 rounded-lg flex items-center justify-center relative overflow-hidden">
+        <canvas id="avatar-canvas" class="w-full h-full" width="300" height="300"></canvas>
+        <p class="text-gray-500 absolute">3D Avatar Canvas</p>
+    </div>
+    <div class="flex justify-center items-center h-16 mt-4 space-x-4">
+        <button id="mute-btn" class="p-2 text-gray-400 hover:text-white bg-gray-700 rounded-full control-btn" title="Mute">
+            <span class="material-icons">volume_up</span>
+        </button>
+        <button id="fullscreen-btn" class="p-2 text-gray-400 hover:text-white bg-gray-700 rounded-full control-btn" title="Fullscreen">
+            <span class="material-icons">fullscreen</span>
+        </button>
+        <button id="avatar-toggle-btn" class="p-2 text-gray-400 hover:text-white bg-gray-700 rounded-full control-btn" title="Toggle avatar">
+            <span class="material-icons">person_outline</span>
+        </button>
+    </div>
+</aside>
+
+<div class="settings-modal hidden fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50">
+    <div class="modal-content bg-gray-800 rounded-lg p-6 w-96 relative">
+        <h3 class="text-xl font-semibold mb-4">AI Settings</h3>
+        <div class="space-y-4">
+            <div class="settings-row">
+                <label for="model-select" class="block text-sm font-medium text-gray-300">LLM Model:</label>
+                <select id="model-select" class="mt-1 block w-full rounded-md bg-gray-700 border-gray-600 text-white py-2 px-3">
+                    <option value="">Loading models...</option>
+                </select>
+            </div>
+            <div class="settings-row">
+                <label for="voice-select" class="block text-sm font-medium text-gray-300">Voice (Coqui):</label>
+                <select id="voice-select" class="mt-1 block w-full rounded-md bg-gray-700 border-gray-600 text-white py-2 px-3">
+                    <option value="default">Default</option>
+                </select>
+            </div>
+            <div class="settings-row">
+                <label for="avatar-select" class="block text-sm font-medium text-gray-300">Avatar Style:</label>
+                <select id="avatar-select" class="mt-1 block w-full rounded-md bg-gray-700 border-gray-600 text-white py-2 px-3">
+                    <option value="default">Default</option>
+                    <option value="professional">Professional</option>
+                    <option value="casual">Casual</option>
+                </select>
+            </div>
+        </div>
+        <button class="close-modal-btn absolute top-4 right-4 text-gray-400 hover:text-white" title="Close">
+            <span class="material-icons">close</span>
+        </button>
+    </div>
+</div>
+
+<input type="file" id="file-input" class="hidden" accept="text/plain,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/json">
+<audio id="tts-audio" preload="none" class="hidden"></audio>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+        integrity="sha512-mLg/Y9wCeazb02iG2a1Lp9KIL2sB2TAKi3p3p2Gv9Y8YSH/NBc3scz33d1pBCGlAW2D302Gf2XG3j8s8eR2UzA=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"
+        defer>
+</script>
+<script src="/static/js/init.js" defer></script>
+<script src="/static/js/chat.js" defer></script>
+
 </body>
 </html>

@@ -81,74 +81,41 @@
   }
 
   /**
-   * Replaces <i data-lucide> elements with local SVG <img> tags if a matching file exists.
-   * This improves performance and allows for offline icons.
+   * Sets up the mobile navigation menu.
    */
-  function replaceLucideWithLocalIcons() {
-    const fallbackMap = {
-      'paperclip': 'upload',
-      'plus': 'check',
-      'x': 'close',
-      'X': 'close',
-      'send': 'play',
-      'volume-2': 'speaker',
-      'maximize-2': 'settings',
-      'video': 'play'
-    };
+  function setupMobileNav() {
+    const sidebar = document.querySelector('aside:first-child');
+    const toggle = document.querySelector('.sidebar-toggle');
+    const overlay = document.createElement('div');
+    overlay.className = 'fixed inset-0 bg-black bg-opacity-50 z-40 hidden lg:hidden';
+    document.body.appendChild(overlay);
 
-    document.querySelectorAll('[data-lucide]').forEach(el => {
-      try {
-        const name = el.getAttribute('data-lucide');
-        if (!name) return;
+    function closeSidebar() {
+      sidebar?.classList.remove('translate-x-0');
+      sidebar?.classList.add('-translate-x-full');
+      overlay.classList.add('hidden');
+    }
 
-        const normalize = (n) => n.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9_-]/g, '');
-        const candidateNames = [name, fallbackMap[name] || null].filter(Boolean).map(normalize);
+    function openSidebar() {
+      sidebar?.classList.remove('-translate-x-full');
+      sidebar?.classList.add('translate-x-0');
+      overlay.classList.remove('hidden');
+    }
 
-        // This function tries to load each candidate icon name in order.
-        function tryNext(index) {
-          if (index >= candidateNames.length) {
-            return; // No local icon found
-          }
-          const iconName = candidateNames[index];
-          // Use the static path where icons are served from the app (was /icons/... which caused 404s)
-          const url = `/static/icons/${iconName}.svg`;
-          const imgTest = new Image();
-
-          imgTest.onload = function() {
-            // Success: Icon exists. Replace the placeholder with an <img> tag.
-            const img = document.createElement('img');
-            img.src = url;
-            img.alt = name;
-            img.width = el.getAttribute('data-icon-width') || 20;
-            img.height = el.getAttribute('data-icon-height') || 20;
-
-            // Preserve classes and common accessibility attributes and other attributes except data-lucide
-            if (el.className) img.className = el.className;
-            Array.from(el.attributes).forEach(attr => {
-              if (attr.name === 'data-lucide') return;
-              if (attr.name === 'class') return; // already copied
-              // don't overwrite src/alt/width/height we just set
-              if (['src','alt','width','height'].includes(attr.name)) return;
-              try { img.setAttribute(attr.name, attr.value); } catch (e) {}
-            });
-
-            el.replaceWith(img);
-          };
-
-          imgTest.onerror = function() {
-            // Failure: Try the next candidate name.
-            tryNext(index + 1);
-          };
-
-          imgTest.src = url;
-        }
-
-        tryNext(0); // Start checking with the first candidate name.
-
-      } catch (e) {
-        console.warn('Failed to replace lucide icon:', e);
+    toggle?.addEventListener('click', () => {
+      if (sidebar?.classList.contains('translate-x-0')) {
+        closeSidebar();
+      } else {
+        openSidebar();
       }
     });
+
+    overlay.addEventListener('click', closeSidebar);
+
+    // Add necessary Tailwind classes for transition
+    if (sidebar) {
+      sidebar.classList.add('transition-transform', 'duration-300', 'ease-in-out', 'lg:translate-x-0', 'fixed', 'lg:relative', 'z-50');
+    }
   }
 
   /**
@@ -156,181 +123,104 @@
    */
   function setupSettingsModal() {
     const settingsBtn = document.querySelector('.settings-btn');
-    const settingsModal = document.getElementById('settings-modal');
-    const closeModalBtn = document.getElementById('close-modal-btn');
+    const modal = document.querySelector('.settings-modal');
+    const closeBtn = document.querySelector('.close-modal-btn');
 
-    if (settingsBtn && settingsModal && closeModalBtn) {
-      settingsBtn.addEventListener('click', function() {
-        settingsModal.style.display = 'flex';
-      });
-      closeModalBtn.addEventListener('click', function() {
-        settingsModal.style.display = 'none';
-      });
-      // Close modal by clicking on the background overlay
-      settingsModal.addEventListener('click', function(e) {
-        if (e.target === settingsModal) {
-          settingsModal.style.display = 'none';
-        }
-      });
-      // Close modal with the Escape key
-      document.addEventListener('keydown', function(e) {
-        if (settingsModal.style.display === 'flex' && e.key === 'Escape') {
-          settingsModal.style.display = 'none';
-        }
-      });
+    function closeModal() {
+      modal?.classList.add('hidden');
+      document.body.style.overflow = '';
     }
+
+    function openModal() {
+      modal?.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    settingsBtn?.addEventListener('click', openModal);
+    closeBtn?.addEventListener('click', closeModal);
+    modal?.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal?.classList.contains('hidden')) {
+        closeModal();
+      }
+    });
   }
 
   /**
    * Makes the right-panel horizontally resizable.
    */
-  function setupRightPanelResizer() {
-    const resizer = document.getElementById('right-resizer');
-    const root = document.documentElement;
-    const rightPanel = document.querySelector('.right-panel');
+  function setupRightPanel() {
+    const panel = document.querySelector('.right-panel');
     const canvas = document.getElementById('avatar-canvas');
-    if (!resizer || !rightPanel) return;
+    if (!panel || !canvas) return;
 
-    const DEFAULT_WIDTH = 320;
-    const MIN_WIDTH = 200;
+    function updateCanvas() {
+      const rect = canvas.parentElement?.getBoundingClientRect();
+      if (!rect) return;
 
-    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const size = Math.min(rect.width, rect.height);
+      canvas.style.width = size + 'px';
+      canvas.style.height = size + 'px';
+      canvas.width = size * (window.devicePixelRatio || 1);
+      canvas.height = size * (window.devicePixelRatio || 1);
 
-    function getMaxWidth() {
-      const winWidth = window.innerWidth;
-      const leftSidebarWidth = 280;
-      const minMainContentWidth = 420;
-      const safetyMargin = 40;
-      return Math.max(MIN_WIDTH, winWidth - leftSidebarWidth - minMainContentWidth - safetyMargin);
-    }
-
-    function resizeCanvasToDisplay() {
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      // Ensure size is at least 1px to avoid errors
-      const size = Math.max(1, Math.floor(rect.width * (window.devicePixelRatio || 1)));
-      if (canvas.width !== size) {
-        canvas.width = size;
-        canvas.height = size;
-        canvas.style.height = rect.width + 'px';
-        try {
-          if (window.avatarRenderer && typeof window.avatarRenderer.setSize === 'function') {
-            window.avatarRenderer.setSize(rect.width, rect.width);
-          }
-        } catch (e) {}
-      }
-    }
-
-    function setWidth(w) {
-      const clamped = clamp(Math.round(w), MIN_WIDTH, getMaxWidth());
-      root.style.setProperty('--right-panel-width', clamped + 'px');
-      rightPanel.style.width = clamped + 'px'; // Set inline for immediate layout
-      resizeCanvasToDisplay();
-    }
-
-    let dragging = false;
-    let startX = 0;
-    let startWidth = 0;
-
-    function onPointerMove(clientX) {
-      if (!dragging) return;
-      const delta = clientX - startX;
-      const newWidth = startWidth + delta;
-      setWidth(newWidth);
-    }
-
-    function endDrag(e) {
-      if (!dragging) return;
-      dragging = false;
-      document.body.style.userSelect = '';
-      document.body.style.cursor = '';
       try {
-        resizer.releasePointerCapture(e.pointerId);
-      } catch (err) {}
+        if (window.avatarRenderer?.resize) {
+          window.avatarRenderer.resize(canvas.width, canvas.height);
+        }
+      } catch (e) {}
     }
 
-    // Pointer events for mouse/touch/pen
-    resizer.addEventListener('pointerdown', (e) => {
-      dragging = true;
-      startX = e.clientX;
-      startWidth = parseInt(getComputedStyle(root).getPropertyValue('--right-panel-width')) || rightPanel.clientWidth || DEFAULT_WIDTH;
-      document.body.style.userSelect = 'none';
-      document.body.style.cursor = 'col-resize';
-      try {
-        resizer.setPointerCapture(e.pointerId);
-      } catch (err) {}
-      e.preventDefault();
-    });
+    // Handle panel resizing
+    const resizer = document.getElementById('right-resizer');
+    if (resizer) {
+      let isResizing = false;
+      let startX = 0;
+      let startWidth = 0;
 
-    document.addEventListener('pointermove', (e) => onPointerMove(e.clientX));
-    document.addEventListener('pointerup', (e) => endDrag(e));
-    document.addEventListener('pointercancel', (e) => endDrag(e));
+      resizer.addEventListener('mousedown', (e) => {
+        isResizing = true;
+        startX = e.pageX;
+        startWidth = panel.offsetWidth;
+        document.body.classList.add('select-none');
+      });
 
-    // Keyboard support for accessibility
-    resizer.addEventListener('keydown', (e) => {
-      const step = e.shiftKey ? 40 : 10;
-      const current = parseInt(getComputedStyle(root).getPropertyValue('--right-panel-width')) || DEFAULT_WIDTH;
-      if (e.key === 'ArrowLeft') setWidth(current - step);
-      else if (e.key === 'ArrowRight') setWidth(current + step);
-      else if (e.key === 'Home') setWidth(MIN_WIDTH);
-      else if (e.key === 'End') setWidth(getMaxWidth());
-      else if (e.key === 'r' || e.key === 'R') setWidth(DEFAULT_WIDTH);
-      else return;
-      e.preventDefault();
-    });
+      document.addEventListener('mousemove', (e) => {
+        if (!isResizing) return;
+        const delta = startX - e.pageX;
+        const newWidth = Math.max(280, Math.min(800, startWidth - delta));
+        panel.style.width = newWidth + 'px';
+        updateCanvas();
+      });
 
-    // Double-click to reset
-    resizer.addEventListener('dblclick', () => setWidth(DEFAULT_WIDTH));
+      document.addEventListener('mouseup', () => {
+        isResizing = false;
+        document.body.classList.remove('select-none');
+      });
+    }
 
-    // Window resize: clamp width and resize canvas
-    window.addEventListener('resize', () => {
-      const current = parseInt(getComputedStyle(root).getPropertyValue('--right-panel-width')) || DEFAULT_WIDTH;
-      setWidth(current); // This will re-clamp the width based on the new max width
-    });
-
-    // Initial sync on load
-    setTimeout(() => {
-      setWidth(parseInt(getComputedStyle(root).getPropertyValue('--right-panel-width')) || DEFAULT_WIDTH);
-    }, 50);
+    // Initial setup and window resize handling
+    updateCanvas();
+    window.addEventListener('resize', updateCanvas);
   }
 
   /**
    * Main initialization function that runs when the DOM is ready.
    */
-  async function main() {
-    // Populate dropdowns from APIs
-    await Promise.all([
+  function main() {
+    // Set up UI components
+    setupMobileNav();
+    setupSettingsModal();
+    setupRightPanel();
+
+    // Load data
+    Promise.all([
       populateModels(),
       populateCoquiVoices()
     ]);
-
-    // Set up UI components
-    replaceLucideWithLocalIcons();
-    setupSettingsModal();
-    setupRightPanelResizer();
-
-    // Initialize Lucide icons: try immediately, then retry a few times in case the lucide script
-    // is loaded after this script (index.html loads lucide after init.js by default).
-    (function initLucide(retries = 20, interval = 100) {
-      const attempt = () => {
-        if (window.lucide) {
-          try {
-            if (typeof lucide.createIcons === 'function') {
-              lucide.createIcons();
-            } else if (typeof lucide.replace === 'function') {
-              lucide.replace();
-            }
-          } catch (e) {
-            console.warn('Lucide init error', e);
-          }
-          return;
-        }
-        if (retries-- > 0) {
-          setTimeout(attempt, interval);
-        }
-      };
-      attempt();
-    })();
   }
 
   // Run the main function after the document is loaded.
